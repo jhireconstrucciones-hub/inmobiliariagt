@@ -14,27 +14,27 @@ const tiktok = sitio.tiktok;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="description" content={`${nombreAgencia} · ${sitio.titular}. Casas, terrenos y alquileres en La Puerta, Río Primero, Córdoba.`} />
+    <meta name="description" content={`${nombreAgencia} (${sitio.matricula}). Casas, terrenos y alquileres en La Puerta, Río Primero, Córdoba.`} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | {nombreAgencia}</title>
   </head>
   <body class="bg-white text-slate-800 font-sans antialiased flex flex-col min-h-screen">
 
-    <header class="bg-black border-b border-black sticky top-0 z-50">
+    <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-20">
           <a href="/" class="flex items-center">
-            <img src="/logo.svg" alt={nombreAgencia} class="h-12 w-auto object-contain" />
+            <img src="/logo.png" alt={nombreAgencia} width="140" height="74" class="h-[4.5rem] w-auto object-contain" />
           </a>
 
-          <nav class="hidden md:flex space-x-8 font-medium text-slate-300">
-            <a href="/" class="hover:text-primary-400 transition-colors">Inicio</a>
-            <a href="/propiedades" class="hover:text-primary-400 transition-colors">Propiedades</a>
-            <a href="/nosotros" class="hover:text-primary-400 transition-colors">Nosotros</a>
-            <a href="/contacto" class="hover:text-primary-400 transition-colors">Contacto</a>
+          <nav class="hidden md:flex space-x-8 font-semibold text-slate-700">
+            <a href="/" class="hover:text-primary-600 transition-colors">Inicio</a>
+            <a href="/propiedades" class="hover:text-primary-600 transition-colors">Propiedades</a>
+            <a href="/nosotros" class="hover:text-primary-600 transition-colors">Nosotros</a>
+            <a href="/contacto" class="hover:text-primary-600 transition-colors">Contacto</a>
           </nav>
 
-          <button id="btn-menu" aria-label="Abrir menú" class="md:hidden text-slate-300 hover:text-primary-400 focus:outline-none p-2">
+          <button id="btn-menu" aria-label="Abrir menú" class="md:hidden text-slate-700 hover:text-primary-600 focus:outline-none p-2">
             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
@@ -42,12 +42,12 @@ const tiktok = sitio.tiktok;
         </div>
       </div>
 
-      <div id="menu-movil" class="hidden md:hidden bg-black border-b border-slate-800 absolute w-full shadow-xl">
+      <div id="menu-movil" class="hidden md:hidden bg-white border-b border-slate-200 absolute w-full shadow-xl">
         <div class="px-4 pt-2 pb-6 space-y-2 shadow-inner">
-          <a href="/" class="block px-3 py-4 text-base font-bold text-slate-200 hover:text-primary-400 hover:bg-slate-900 rounded-xl">Inicio</a>
-          <a href="/propiedades" class="block px-3 py-4 text-base font-bold text-slate-200 hover:text-primary-400 hover:bg-slate-900 rounded-xl">Propiedades</a>
-          <a href="/nosotros" class="block px-3 py-4 text-base font-bold text-slate-200 hover:text-primary-400 hover:bg-slate-900 rounded-xl">Nosotros</a>
-          <a href="/contacto" class="block px-3 py-4 text-base font-bold text-slate-200 hover:text-primary-400 hover:bg-slate-900 rounded-xl">Contacto</a>
+          <a href="/" class="block px-3 py-4 text-base font-bold text-slate-700 hover:text-primary-600 hover:bg-slate-50 rounded-xl">Inicio</a>
+          <a href="/propiedades" class="block px-3 py-4 text-base font-bold text-slate-700 hover:text-primary-600 hover:bg-slate-50 rounded-xl">Propiedades</a>
+          <a href="/nosotros" class="block px-3 py-4 text-base font-bold text-slate-700 hover:text-primary-600 hover:bg-slate-50 rounded-xl">Nosotros</a>
+          <a href="/contacto" class="block px-3 py-4 text-base font-bold text-slate-700 hover:text-primary-600 hover:bg-slate-50 rounded-xl">Contacto</a>
         </div>
       </div>
     </header>
@@ -59,7 +59,8 @@ const tiktok = sitio.tiktok;
     <footer class="bg-black text-white py-12">
       <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-12">
         <div>
-          <h3 class="text-xl font-black mb-4">{nombreAgencia}</h3>
+          <h3 class="text-xl font-black mb-1">{nombreAgencia}</h3>
+          <p class="text-primary-400 text-sm font-semibold tracking-widest mb-4">{sitio.matricula}</p>
           <p class="text-slate-400">{sitio.slogan}</p>
           <div class="flex gap-4 mt-4">
             {instagram && (

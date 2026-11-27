@@ -1,7 +1,8 @@
 // Datos de la inmobiliaria. Cambiá acá y listo (un solo lugar para todo el sitio).
 export const sitio = {
-  nombre: 'Inmobiliaria GT',
+  nombre: 'Gabriela Turco Servicios Inmobiliarios',
   titular: 'Gabriela Turco',
+  matricula: 'CPI 6976',
   slogan: 'Tu aliado de confianza en el mercado inmobiliario de La Puerta y Río Primero.',
   telefono: '+54 9 3575 40-1660',
   whatsapp: '5493575401660', // formato wa.me: sin +, sin espacios

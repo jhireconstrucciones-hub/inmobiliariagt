@@ -1,6 +1,6 @@
-# Inmobiliaria GT — Gabriela Turco
+# Gabriela Turco — Servicios Inmobiliarios (CPI 6976)
 
-Sitio web + panel de administración (`/admin`) para Inmobiliaria GT (La Puerta, Río Primero, Córdoba).
+Sitio web + panel de administración (`/admin`) para Gabriela Turco Servicios Inmobiliarios (La Puerta, Río Primero, Córdoba).
 Astro + Tailwind, alojado en **Netlify**, fotos en **Cloudinary (gratis)**. **Sin Supabase.**
 
 ## Cómo funciona (y por qué no gasta créditos)
@@ -54,7 +54,7 @@ Solo gastás un deploy cuando **vos** cambiás el código y lo mandás a `main`.
 ## Datos de la inmobiliaria
 
 Todo está en `src/config.js` (nombre, teléfono, WhatsApp, email, dirección, Instagram).
-El logo es `public/logo.svg` (provisorio, con las iniciales GT): reemplazalo por el logo real cuando lo tengas.
+El logo es `public/logo.png` (fondo transparente). Los colores de marca (naranja) están en `src/styles/global.css`.
 
 ## Estructura
 
