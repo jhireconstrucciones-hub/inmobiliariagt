@@ -1,0 +1,36 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+# claude code local preview config
+.claude/
+
+# Local Netlify folder
+.netlify
+
+# archivos locales de migración
+.env.importacion
+.env.migracion
+importacion-preview.json
+debug-propiedad.html
