@@ -17,6 +17,6 @@ export const sitio = {
 // Upload preset: Settings > Upload > Add upload preset > Signing mode "Unsigned".
 // Son datos públicos (no son secretos), por eso pueden ir acá.
 export const cloudinary = {
-  cloudName: import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME || '',
+  cloudName: import.meta.env.PUBLIC_CLOUDINARY_CLOUD_NAME || 'ypgvgn3r',
   uploadPreset: import.meta.env.PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'inmo-gt',
 };
