@@ -23,7 +23,21 @@ const mensajeWsp = `¡Hola! Me interesa la propiedad "${prop.titulo}" que vi en 
 const linkWsp = `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensajeWsp)}`;
 
 // Fotos reales: la galería si existe, si no la portada. Sin fotos de relleno.
-const galeria = ((Array.isArray(prop.galeria) && prop.galeria.length) ? prop.galeria : [prop.imagen_principal]).filter(Boolean);
+// Portada primero y después el resto, sin repetidas. Sin fotos de relleno.
+const galeria = [...new Set([prop.imagen_principal, ...(Array.isArray(prop.galeria) ? prop.galeria : [])].filter(Boolean))];
+const totalFotos = galeria.length;
+// En escritorio se muestran hasta 5 fotos; el resto se ve en el visor ("+N fotos").
+const visibles = galeria.slice(0, 5);
+const fotosOcultas = totalFotos - visibles.length;
+// Posición de cada foto en la grilla según cuántas haya (así no quedan casilleros vacíos).
+const celdas = {
+  1: ['col-span-4 row-span-2'],
+  2: ['col-span-2 row-span-2', 'col-span-2 row-span-2'],
+  3: ['col-span-2 row-span-2', 'col-span-2', 'col-span-2'],
+  4: ['col-span-2 row-span-2', 'col-span-2', 'col-span-1', 'col-span-1'],
+  5: ['col-span-2 row-span-2', 'col-span-1', 'col-span-1', 'col-span-1', 'col-span-1'],
+}[visibles.length] || [];
+const fotosVisor = galeria.map((url) => optimizar(url, 1920));
 
 ---
 
@@ -53,32 +67,40 @@ const galeria = ((Array.isArray(prop.galeria) && prop.galeria.length) ? prop.gal
       </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 h-[400px] md:h-[500px] rounded-3xl overflow-hidden mb-12 group cursor-pointer">
-      <div class="md:col-span-2 h-full relative overflow-hidden">
-        {galeria[0]
-          ? <img src={optimizar(galeria[0], 1200)} data-full={optimizar(galeria[0], 1920)} class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-          : <div class="w-full h-full bg-slate-100 flex items-center justify-center text-slate-400 text-lg font-semibold">📷 Fotos próximamente</div>}
-      </div>
-      <div class="hidden md:grid grid-rows-2 gap-3 col-span-2 h-full">
-        <div class="grid grid-cols-2 gap-3 h-full">
-          <div class="relative overflow-hidden h-full">{galeria[1] ? <img src={optimizar(galeria[1], 600)} data-full={optimizar(galeria[1], 1920)} loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" /> : <div class="w-full h-full bg-slate-100"></div>}</div>
-          <div class="relative overflow-hidden h-full">{galeria[2] ? <img src={optimizar(galeria[2], 600)} data-full={optimizar(galeria[2], 1920)} loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" /> : <div class="w-full h-full bg-slate-100"></div>}</div>
+    <!-- GALERÍA -->
+    {totalFotos === 0 ? (
+      <div class="h-[300px] md:h-[500px] rounded-3xl bg-slate-100 flex items-center justify-center text-slate-400 text-lg font-semibold mb-12">📷 Fotos próximamente</div>
+    ) : (
+      <div id="galeria" class="relative mb-12">
+        <!-- Celular: una foto grande con el botón "Ver las N fotos" -->
+        <button type="button" data-foto="0" class="md:hidden relative block w-full h-[300px] sm:h-[400px] rounded-3xl overflow-hidden bg-slate-100">
+          <img src={optimizar(galeria[0], 900)} alt={prop.titulo} class="w-full h-full object-cover" />
+          {totalFotos > 1 && (
+            <span class="absolute bottom-4 right-4 bg-white/95 text-slate-900 text-sm font-bold px-4 py-2 rounded-full shadow-lg">📷 Ver las {totalFotos} fotos</span>
+          )}
+        </button>
+
+        <!-- Escritorio: grilla que se acomoda a la cantidad de fotos -->
+        <div class="hidden md:grid grid-cols-4 grid-rows-2 gap-3 h-[500px] rounded-3xl overflow-hidden">
+          {visibles.map((url, i) => (
+            <button type="button" data-foto={i} class:list={['relative overflow-hidden bg-slate-100 group', celdas[i]]}>
+              <img
+                src={optimizar(url, i === 0 || visibles.length <= 2 ? 1200 : 600)}
+                alt={`${prop.titulo} - foto ${i + 1}`}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              {i === visibles.length - 1 && fotosOcultas > 0 && (
+                <span class="absolute inset-0 bg-slate-900/50 group-hover:bg-slate-900/40 transition-colors flex items-center justify-center text-white font-bold text-xl">+{fotosOcultas} fotos</span>
+              )}
+            </button>
+          ))}
         </div>
-        <div class="grid grid-cols-2 gap-3 h-full">
-          <div class="relative overflow-hidden h-full">{galeria[3] ? <img src={optimizar(galeria[3], 600)} data-full={optimizar(galeria[3], 1920)} loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" /> : <div class="w-full h-full bg-slate-100"></div>}</div>
-          <div class="relative overflow-hidden h-full">
-            {galeria[4] ? (
-              <>
-                <img src={optimizar(galeria[4], 600)} data-full={optimizar(galeria[4], 1920)} loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                <div class="absolute inset-0 bg-slate-900/40 hover:bg-slate-900/20 transition-colors flex items-center justify-center">
-                  <span class="text-white font-bold text-lg drop-shadow-md">Ver Galería</span>
-                </div>
-              </>
-            ) : <div class="w-full h-full bg-slate-100"></div>}
-          </div>
-        </div>
+        {totalFotos > 1 && fotosOcultas === 0 && (
+          <button type="button" data-foto="0" class="hidden md:inline-flex absolute bottom-4 right-4 bg-white/95 hover:bg-white text-slate-900 text-sm font-bold px-4 py-2 rounded-full shadow-lg transition-colors">📷 Ver las {totalFotos} fotos</button>
+        )}
       </div>
-    </div>
+    )}
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
       
@@ -173,106 +195,89 @@ const galeria = ((Array.isArray(prop.galeria) && prop.galeria.length) ? prop.gal
     </div>
   </main>
 
-  <div id="lightbox" class="fixed inset-0 z-[100] bg-slate-900/95 hidden flex-col items-center justify-center backdrop-blur-md transition-opacity duration-300 opacity-0">
-      <button id="cerrar-lightbox" class="absolute top-6 right-6 text-white hover:text-red-400 transition-colors z-50 p-2 cursor-pointer">
-        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-      </button>
-      
-      <div class="relative w-full max-w-6xl md:px-12 flex items-center justify-between h-full">
-         <button id="prev-img" class="text-white hover:text-primary-400 p-4 z-50 bg-slate-800/50 md:bg-transparent rounded-full ml-2 md:ml-0 transition-colors">
-            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-         </button>
-         
-         <img id="img-lightbox" src="" class="max-h-[85vh] max-w-full object-contain shadow-2xl rounded-lg transition-all" />
-         
-         <button id="next-img" class="text-white hover:text-primary-400 p-4 z-50 bg-slate-800/50 md:bg-transparent rounded-full mr-2 md:mr-0 transition-colors">
-            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-         </button>
-      </div>
-      
-      <p id="contador-lightbox" class="absolute bottom-6 text-slate-400 font-bold tracking-widest text-sm"></p>
-    </div>
+  <!-- VISOR DE FOTOS -->
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Fotos de la propiedad" class="fixed inset-0 z-[100] bg-slate-950/95 hidden items-center justify-center opacity-0 transition-opacity duration-300">
+    <img id="img-lightbox" src="" alt="" class="max-h-[80vh] max-w-[94vw] md:max-w-[82vw] object-contain rounded-lg shadow-2xl select-none" />
+
+    <button id="cerrar-lightbox" type="button" aria-label="Cerrar" class="absolute top-4 right-4 text-white hover:text-primary-400 p-2 transition-colors">
+      <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+    </button>
+    <button id="prev-img" type="button" aria-label="Foto anterior" class="absolute left-2 md:left-6 top-1/2 -translate-y-1/2 text-white hover:text-primary-400 bg-slate-800/60 hover:bg-slate-800 rounded-full p-2 md:p-3 transition-colors">
+      <svg class="w-7 h-7 md:w-9 md:h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+    </button>
+    <button id="next-img" type="button" aria-label="Foto siguiente" class="absolute right-2 md:right-6 top-1/2 -translate-y-1/2 text-white hover:text-primary-400 bg-slate-800/60 hover:bg-slate-800 rounded-full p-2 md:p-3 transition-colors">
+      <svg class="w-7 h-7 md:w-9 md:h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+    </button>
+
+    <p id="contador-lightbox" class="absolute bottom-5 left-1/2 -translate-x-1/2 text-slate-300 font-bold tracking-widest text-sm"></p>
+  </div>
+
+  <script type="application/json" id="fotos-visor" set:html={JSON.stringify(fotosVisor)}></script>
 </MainLayout>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    // 1. Seleccionamos los elementos
-    const lightbox = document.getElementById('lightbox');
-    const imgLightbox = document.getElementById('img-lightbox');
-    const btnCerrar = document.getElementById('cerrar-lightbox');
-    const btnNext = document.getElementById('next-img');
-    const btnPrev = document.getElementById('prev-img');
-    const contador = document.getElementById('contador-lightbox');
-    
-    // Agarramos todas las fotos que están dentro de la galería (el div de las 5 fotos)
-    const galeriaContenedor = document.querySelector('.grid.grid-cols-1.md\\:grid-cols-4');
-    if (!galeriaContenedor) return; // Por si no hay galería
-    
-    const imagenesGaleria = Array.from(galeriaContenedor.querySelectorAll('img'));
-    let currentIndex = 0;
+  const lightbox = document.getElementById('lightbox');
+  const img = document.getElementById('img-lightbox');
+  const contador = document.getElementById('contador-lightbox');
+  const btnPrev = document.getElementById('prev-img');
+  const btnNext = document.getElementById('next-img');
+  const fotos = JSON.parse(document.getElementById('fotos-visor')?.textContent || '[]');
+  let actual = 0;
 
-    // 2. Función para abrir el lightbox
-    const abrirLightbox = (index) => {
-      currentIndex = index;
-      actualizarImagen();
-      
-      // Mostramos el modal con animación
-      lightbox.classList.remove('hidden');
-      // Pequeño delay para que la transición de opacidad funcione
-      setTimeout(() => lightbox.classList.remove('opacity-0'), 10);
-      document.body.style.overflow = 'hidden'; // Evita que la página scrollee de fondo
+  if (lightbox && fotos.length) {
+    if (fotos.length === 1) { btnPrev.classList.add('hidden'); btnNext.classList.add('hidden'); }
+
+    const mostrar = (i) => {
+      actual = (i + fotos.length) % fotos.length;
+      img.src = fotos[actual];
+      contador.textContent = `${actual + 1} / ${fotos.length}`;
+      // Precarga la siguiente para que el cambio sea instantáneo
+      if (fotos.length > 1) new Image().src = fotos[(actual + 1) % fotos.length];
     };
 
-    // 3. Función para cerrar
-    const cerrarLightbox = () => {
+    const abrir = (i) => {
+      mostrar(i);
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex'); // sin esto el contenido queda pegado a la izquierda
+      requestAnimationFrame(() => lightbox.classList.remove('opacity-0'));
+      document.body.style.overflow = 'hidden';
+    };
+
+    const cerrar = () => {
       lightbox.classList.add('opacity-0');
       setTimeout(() => {
         lightbox.classList.add('hidden');
-        document.body.style.overflow = 'auto'; // Devuelve el scroll a la página
+        lightbox.classList.remove('flex');
+        document.body.style.overflow = '';
       }, 300);
     };
 
-    // 4. Función para cambiar la foto
-    const actualizarImagen = () => {
-      imgLightbox.src = imagenesGaleria[currentIndex].dataset.full || imagenesGaleria[currentIndex].src;
-      contador.innerText = `${currentIndex + 1} / ${imagenesGaleria.length}`;
-    };
+    const abierto = () => !lightbox.classList.contains('hidden');
 
-    const siguienteFoto = () => {
-      currentIndex = (currentIndex + 1) % imagenesGaleria.length;
-      actualizarImagen();
-    };
-
-    const fotoAnterior = () => {
-      currentIndex = (currentIndex - 1 + imagenesGaleria.length) % imagenesGaleria.length;
-      actualizarImagen();
-    };
-
-    // 5. Asignar los clics a cada imagen de la galería
-    imagenesGaleria.forEach((img, index) => {
-      // Le agregamos un cursor pointer para que se note que es clickeable
-      img.classList.add('cursor-pointer'); 
-      img.addEventListener('click', () => abrirLightbox(index));
+    document.querySelectorAll('#galeria [data-foto]').forEach((el) => {
+      el.addEventListener('click', () => abrir(Number(el.dataset.foto)));
     });
+    document.getElementById('cerrar-lightbox').addEventListener('click', cerrar);
+    btnNext.addEventListener('click', () => mostrar(actual + 1));
+    btnPrev.addEventListener('click', () => mostrar(actual - 1));
+    // Tocar el fondo oscuro (fuera de la foto) cierra
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) cerrar(); });
 
-    // 6. Asignar clics a los botones del modal
-    btnCerrar.addEventListener('click', cerrarLightbox);
-    btnNext.addEventListener('click', (e) => { e.stopPropagation(); siguienteFoto(); });
-    btnPrev.addEventListener('click', (e) => { e.stopPropagation(); fotoAnterior(); });
-    
-    // Cerrar si hacen clic en el fondo negro (fuera de la foto)
-    lightbox.addEventListener('click', (e) => {
-      if (e.target === lightbox || e.target.closest('div.relative') === null) {
-        cerrarLightbox();
-      }
-    });
-
-    // 7. Navegación con el teclado (Esc para cerrar, Flechas para mover)
     document.addEventListener('keydown', (e) => {
-      if (lightbox.classList.contains('hidden')) return;
-      if (e.key === 'Escape') cerrarLightbox();
-      if (e.key === 'ArrowRight') siguienteFoto();
-      if (e.key === 'ArrowLeft') fotoAnterior();
+      if (!abierto()) return;
+      if (e.key === 'Escape') cerrar();
+      if (e.key === 'ArrowRight') mostrar(actual + 1);
+      if (e.key === 'ArrowLeft') mostrar(actual - 1);
     });
-  });
+
+    // Deslizar con el dedo en el celular
+    let inicioX = null;
+    lightbox.addEventListener('touchstart', (e) => { inicioX = e.touches[0].clientX; }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+      if (inicioX === null || fotos.length < 2) return;
+      const dx = e.changedTouches[0].clientX - inicioX;
+      if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1));
+      inicioX = null;
+    });
+  }
 </script>
