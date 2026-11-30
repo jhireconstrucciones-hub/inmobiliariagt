@@ -1,0 +1,208 @@
+---
+// Página estática: el formulario arma el mensaje y abre WhatsApp directamente.
+// No pasa por el servidor, así que no consume créditos de Netlify.
+import { sitio } from '../config.js';
+import MainLayout from '../layouts/MainLayout.astro';
+
+const campo = 'w-full px-4 py-3 rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-primary-500 focus:outline-none transition-all';
+const etiqueta = 'block text-sm font-bold text-slate-700 mb-2';
+---
+
+<MainLayout title="Tasaciones">
+  <main class="max-w-6xl mx-auto px-4 py-16 md:py-20">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16">
+
+      <!-- Texto -->
+      <div class="lg:col-span-2">
+        <span class="inline-block bg-primary-50 text-primary-700 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-4">Tasaciones</span>
+        <h1 class="text-4xl font-black text-slate-900 mb-6">¿Cuánto vale tu propiedad?</h1>
+        <p class="text-lg text-slate-500 mb-10">
+          Contanos sobre tu casa, terreno o campo y te respondemos por WhatsApp para coordinar la tasación.
+          Te asesoramos con el valor real de mercado en La Puerta, Río Primero y la zona.
+        </p>
+
+        <div class="space-y-6">
+          <div class="flex items-start gap-4">
+            <span class="text-2xl">📋</span>
+            <div>
+              <p class="font-bold text-slate-900">Completá el formulario</p>
+              <p class="text-slate-500">Solo te lleva un par de minutos.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <span class="text-2xl">💬</span>
+            <div>
+              <p class="font-bold text-slate-900">Se abre WhatsApp</p>
+              <p class="text-slate-500">Con el mensaje ya escrito. Solo tenés que tocar enviar.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <span class="text-2xl">🏡</span>
+            <div>
+              <p class="font-bold text-slate-900">Coordinamos la visita</p>
+              <p class="text-slate-500">{sitio.titular} · {sitio.matricula}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario -->
+      <div class="lg:col-span-3 bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-100">
+        <form id="form-tasacion" class="space-y-5" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="t-nombre" class={etiqueta}>Nombre y apellido *</label>
+              <input id="t-nombre" type="text" required autocomplete="name" class={campo} />
+            </div>
+            <div>
+              <label for="t-telefono" class={etiqueta}>Teléfono *</label>
+              <input id="t-telefono" type="tel" required autocomplete="tel" placeholder="Ej: 3575 123456" class={campo} />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="t-tipo" class={etiqueta}>Tipo de propiedad *</label>
+              <select id="t-tipo" required class={campo}>
+                <option value="">Elegí una opción</option>
+                <option>Casa</option>
+                <option>Departamento</option>
+                <option>Terreno / Lote</option>
+                <option>Campo</option>
+                <option>Local comercial</option>
+                <option>Cochera</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div>
+              <label for="t-motivo" class={etiqueta}>¿Para qué es la tasación? *</label>
+              <select id="t-motivo" required class={campo}>
+                <option value="">Elegí una opción</option>
+                <option>Quiero vender</option>
+                <option>Quiero alquilar</option>
+                <option>Solo saber cuánto vale</option>
+                <option>Sucesión / trámite</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="t-direccion" class={etiqueta}>Dirección o ubicación *</label>
+              <input id="t-direccion" type="text" required placeholder="Calle y número, o zona" class={campo} />
+            </div>
+            <div>
+              <label for="t-localidad" class={etiqueta}>Localidad *</label>
+              <input id="t-localidad" type="text" required value="La Puerta" class={campo} />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
+            <div>
+              <label for="t-terreno" class={etiqueta}>Terreno (m²)</label>
+              <input id="t-terreno" type="number" min="0" inputmode="numeric" class={campo} />
+            </div>
+            <div>
+              <label for="t-cubierta" class={etiqueta}>Cubierta (m²)</label>
+              <input id="t-cubierta" type="number" min="0" inputmode="numeric" class={campo} />
+            </div>
+            <div>
+              <label for="t-ambientes" class={etiqueta}>Ambientes</label>
+              <input id="t-ambientes" type="number" min="0" inputmode="numeric" class={campo} />
+            </div>
+            <div>
+              <label for="t-banios" class={etiqueta}>Baños</label>
+              <input id="t-banios" type="number" min="0" inputmode="numeric" class={campo} />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="t-antiguedad" class={etiqueta}>Antigüedad aproximada</label>
+              <select id="t-antiguedad" class={campo}>
+                <option value="">Sin especificar</option>
+                <option>A estrenar</option>
+                <option>Menos de 10 años</option>
+                <option>10 a 30 años</option>
+                <option>Más de 30 años</option>
+              </select>
+            </div>
+            <div>
+              <label for="t-estado" class={etiqueta}>Estado general</label>
+              <select id="t-estado" class={campo}>
+                <option value="">Sin especificar</option>
+                <option>Excelente</option>
+                <option>Bueno</option>
+                <option>Regular / a refaccionar</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="t-comentarios" class={etiqueta}>Comentarios</label>
+            <textarea id="t-comentarios" rows="3" placeholder="Pileta, quincho, escritura al día, servicios, etc." class={campo}></textarea>
+          </div>
+
+          <p id="t-error" class="hidden text-sm font-semibold text-red-600"></p>
+
+          <button type="submit" class="w-full flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#1ebe5b] text-white font-bold py-4 rounded-xl transition-colors shadow-lg">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.48.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.04 21.5h-.01a9.45 9.45 0 0 1-4.82-1.32l-.35-.2-3.58.93.96-3.49-.23-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.22 4.25-9.47 9.48-9.47 2.53 0 4.9.99 6.7 2.78a9.4 9.4 0 0 1 2.77 6.7c0 5.22-4.25 9.46-9.47 9.46zm8.06-17.53A11.33 11.33 0 0 0 12.04.63C5.76.63.65 5.74.65 12.02c0 2 .52 3.96 1.52 5.69L.55 23.6l6.04-1.58a11.36 11.36 0 0 0 5.44 1.39h.01c6.28 0 11.39-5.11 11.39-11.39 0-3.04-1.18-5.9-3.33-8.05z"/></svg>
+            Enviar por WhatsApp
+          </button>
+          <p class="text-xs text-slate-400 text-center">Se abrirá WhatsApp con tu consulta lista para enviar a {sitio.titular}.</p>
+        </form>
+      </div>
+
+    </div>
+  </main>
+</MainLayout>
+
+<script define:vars={{ numero: sitio.whatsapp }}>
+  const form = document.getElementById('form-tasacion');
+  const error = document.getElementById('t-error');
+  const val = (id) => document.getElementById(id).value.trim();
+  const opcional = (id, texto) => (val(id) ? texto : null);
+
+  form.addEventListener('input', (e) => {
+    e.target.classList.remove('border-red-400');
+    if (!form.querySelector('.border-red-400')) error.classList.add('hidden');
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const faltan = [...form.querySelectorAll('[required]')].filter((el) => !el.value.trim());
+    form.querySelectorAll('[required]').forEach((el) => el.classList.toggle('border-red-400', faltan.includes(el)));
+    if (faltan.length) {
+      error.textContent = 'Completá los campos marcados con *.';
+      error.classList.remove('hidden');
+      faltan[0].focus();
+      return;
+    }
+    error.classList.add('hidden');
+
+    // Solo se incluyen en el mensaje los datos que la persona completó.
+    const lineas = [
+      '¡Hola Gabriela! Quiero solicitar una *tasación* 🏡',
+      '',
+      `*Nombre:* ${val('t-nombre')}`,
+      `*Teléfono:* ${val('t-telefono')}`,
+      `*Tipo de propiedad:* ${val('t-tipo')}`,
+      `*Motivo:* ${val('t-motivo')}`,
+      `*Ubicación:* ${val('t-direccion')}, ${val('t-localidad')}`,
+      opcional('t-terreno', `*Terreno:* ${val('t-terreno')} m²`),
+      opcional('t-cubierta', `*Sup. cubierta:* ${val('t-cubierta')} m²`),
+      opcional('t-ambientes', `*Ambientes:* ${val('t-ambientes')}`),
+      opcional('t-banios', `*Baños:* ${val('t-banios')}`),
+      opcional('t-antiguedad', `*Antigüedad:* ${val('t-antiguedad')}`),
+      opcional('t-estado', `*Estado:* ${val('t-estado')}`),
+      opcional('t-comentarios', `*Comentarios:* ${val('t-comentarios')}`),
+    ].filter((l) => l !== null);
+
+    const url = `https://wa.me/${numero}?text=${encodeURIComponent(lineas.join('\n'))}`;
+    // En la compu abre WhatsApp en otra pestaña; si el navegador lo bloquea, va en la misma.
+    const ventana = window.open(url, '_blank');
+    if (ventana) ventana.opener = null;
+    else window.location.href = url;
+  });
+</script>
